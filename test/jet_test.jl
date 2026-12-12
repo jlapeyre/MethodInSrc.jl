@@ -28,8 +28,7 @@ const SKIP_REP_TESTS = [
 
 function analyze_package(package_name=package_to_analyze)
     result = report_package(
-        string(package_name);
-        report_pass=JET.BasicPass()
+        package_name  # a Module; newer JET does not accept a String. Basic mode is the default
         # ignored_modules=(
         # )
     )
