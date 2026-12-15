@@ -15,6 +15,10 @@ const SKIP_MATCHES = [
 ## Skip reports for which return true
 ## Skip reports for which return true
 const SKIP_REP_TESTS = [
+    # Julia 1.14 (pre): JET reports a spurious MethodError inside
+    # InteractiveUtils.gen_call_with_extracted_types, called from `findmethod`.
+    # The code in question is in the stdlib, not in this package.
+    rep -> VERSION >= v"1.14-" && occursin("convert(::Core.TypeEgal{Symbol}, ::Vector{Any})", string(rep)),
 #    rep -> rep isa JET.UncaughtExceptionReport, # We intentionally throw MethodError
     # There were four of the following
 #    rep -> rep isa JET.BuiltinErrorReport,
@@ -28,8 +32,7 @@ const SKIP_REP_TESTS = [
 
 function analyze_package(package_name=package_to_analyze)
     result = report_package(
-        string(package_name);
-        report_pass=JET.BasicPass()
+        package_name  # a Module; newer JET does not accept a String. Basic mode is the default
         # ignored_modules=(
         # )
     )
